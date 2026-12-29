@@ -20,29 +20,23 @@ AI Career Mentor System is an AI-powered career coaching platform that helps pro
 
 ## 🚀 Quick Start
 
-1. **Clone the repository**
-git clone https://github.com/MiteshSakhare/NextGen-Coach
-cd ai-career-mentor-system
-
-text
-
-2. **Install dependencies**
+1. **Install dependencies**
 npm install
 
 text
 
-3. **Set up environment**
+2. **Set up environment**
 cp .env.example .env.local
 
 Add your Google Gemini API key to .env.local
 text
 
-4. **Start development server**
+3. **Start development server**
 npm run dev
 
 text
 
-5. **Open http://localhost:5173**
+4. **Open http://localhost:5173**
 
 ## 🌐 Environment Variables
 
