@@ -508,7 +508,7 @@ export function Settings() {
         <div className="w-16 h-16 sm:w-20 sm:h-20 bg-gradient-to-br from-blue-600 to-purple-600 rounded-2xl mx-auto mb-4 flex items-center justify-center">
           <Briefcase className="h-8 w-8 sm:h-10 sm:w-10 text-white" />
         </div>
-        <h3 className="text-xl sm:text-2xl font-bold text-gray-900 mb-2">AI Career Mentor</h3>
+        <h3 className="text-xl sm:text-2xl font-bold text-gray-900 mb-2">AI Career Mentor System</h3>
         <p className="text-gray-600 mb-4">Version 1.0.0</p>
         <p className="text-lg text-gray-700 max-w-2xl mx-auto leading-relaxed">
           Your personal AI-powered career development companion
@@ -516,9 +516,9 @@ export function Settings() {
       </div>
 
       <div className="bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg sm:rounded-xl p-6 sm:p-8 border border-blue-200">
-        <h4 className="text-lg font-semibold text-gray-900 mb-4">About AI Career Mentor</h4>
+        <h4 className="text-lg font-semibold text-gray-900 mb-4">About AI Career Mentor System</h4>
         <p className="text-gray-700 leading-relaxed mb-6">
-          AI Career Mentor is designed to help you advance your career through intelligent resume analysis, 
+          AI Career Mentor System is designed to help you advance your career through intelligent resume analysis, 
           realistic interview practice, and personalized job matching. Our AI-powered tools provide 
           actionable insights to help you stand out in today's competitive job market.
         </p>
@@ -580,7 +580,7 @@ export function Settings() {
         </p>
         <p className="mt-4 flex items-center justify-center">
           <Heart className="h-4 w-4 text-red-500 mr-1" />
-          © 2025 AI Career Mentor. Empowering careers through technology.
+          © 2025 AI Career Mentor System. Empowering careers through technology.
         </p>
       </div>
     </div>

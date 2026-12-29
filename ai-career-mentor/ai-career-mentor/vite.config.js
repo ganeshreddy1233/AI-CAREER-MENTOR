@@ -27,7 +27,7 @@ export default defineConfig(({ command, mode }) => {
     },
     define: {
       'import.meta.env.VITE_GEMINI_API_KEY': JSON.stringify(env.VITE_GEMINI_API_KEY || ''),
-      'import.meta.env.VITE_APP_NAME': JSON.stringify(env.VITE_APP_NAME || 'AI Career Mentor'),
+      'import.meta.env.VITE_APP_NAME': JSON.stringify(env.VITE_APP_NAME || 'AI Career Mentor System'),
       'import.meta.env.VITE_API_BASE_URL': JSON.stringify(env.VITE_API_BASE_URL || 'https://generativelanguage.googleapis.com')
     },
     envDir: './',

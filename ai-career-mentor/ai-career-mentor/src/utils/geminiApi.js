@@ -3,7 +3,7 @@ import { GoogleGenerativeAI } from '@google/generative-ai';
 // Environment configuration with fallbacks
 const API_KEY = import.meta.env.VITE_GEMINI_API_KEY;
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'https://generativelanguage.googleapis.com';
-const APP_NAME = import.meta.env.VITE_APP_NAME || 'AI Career Mentor';
+const APP_NAME = import.meta.env.VITE_APP_NAME || 'AI Career Mentor System';
 
 // Enhanced debug logging (secure)
 console.log('🔍 SECURE ENVIRONMENT DEBUG:');

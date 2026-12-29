@@ -1,6 +1,6 @@
-# 🚀 AI Career Mentor
+# 🚀 AI Career Mentor System
 
-AI Career Mentor is an AI-powered career coaching platform that helps professionals optimize their resumes, practice interviews, and find the perfect job matches.
+AI Career Mentor System is an AI-powered career coaching platform that helps professionals optimize their resumes, practice interviews, and find the perfect job matches.
 
 ## ✨ Features
 
@@ -22,7 +22,7 @@ AI Career Mentor is an AI-powered career coaching platform that helps profession
 
 1. **Clone the repository**
 git clone https://github.com/MiteshSakhare/NextGen-Coach
-cd ai-career-mentor
+cd ai-career-mentor-system
 
 text
 
@@ -49,7 +49,7 @@ text
 Create `.env.local` file:
 
 VITE_GEMINI_API_KEY=your_google_gemini_api_key_here
-VITE_APP_NAME=AI Career Mentor
+VITE_APP_NAME=AI Career Mentor System
 
 text
 

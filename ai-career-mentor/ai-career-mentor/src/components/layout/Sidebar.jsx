@@ -36,7 +36,7 @@ const UltraModernLogo = () => (
 
     <div className="ml-3 sm:ml-4">
       <h1 className="text-lg sm:text-xl font-black leading-tight text-slate-900">
-        AI Career Mentor
+        AI Career Mentor System
       </h1>
       <p className="text-xs text-gray-500 font-bold tracking-wider uppercase hidden sm:block">
         Career Platform
@@ -190,7 +190,7 @@ const MobileHeader = ({ currentTab, setTab, menuItems }) => {
                         <Heart className="h-4 w-4 text-red-500" />
                       </motion.div>
                       <div>
-                        <p className="text-xs font-bold text-gray-800">AI Career Mentor</p>
+                        <p className="text-xs font-bold text-gray-800">AI Career Mentor System</p>
                         <p className="text-xs text-gray-600">v3.0 • AI Powered</p>
                       </div>
                     </div>
@@ -349,7 +349,7 @@ export function Sidebar() {
                       <Heart className="h-4 w-4 text-red-500" />
                     </motion.div>
                     <div>
-                      <p className="text-xs font-bold text-gray-800">AI Career Mentor</p>
+                      <p className="text-xs font-bold text-gray-800">AI Career Mentor System</p>
                       <p className="text-xs text-gray-600">v3.0 • AI Powered</p>
                     </div>
                   </div>

@@ -1,3 +1,4 @@
+// ResumeAnalyzer.jsx
 import React, { useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
@@ -19,14 +20,23 @@ import {
 } from 'lucide-react';
 import { LoadingSpinner } from '../common/LoadingSpinner';
 import { ConfettiEffect } from '../common/ConfettiEffect';
-import { ScoreDisplay } from './ScoreDisplay';
-import { FeedbackPanel } from './FeedbackPanel';
+import { ScoreDisplay } from '../resume/ScoreDisplay';
+import { FeedbackPanel } from '../resume/FeedbackPanel';
 import { pdfParser } from '../../utils/pdfParser';
 import { geminiService } from '../../utils/geminiApi';
 import { storageService } from '../../utils/localStorage';
 import { useApp } from '../../hooks/useApp';
 
-// Enhanced AI Loading Animation - Dynamic
+/**
+ * Theme: Soft Colored Minimal (accent: soft blue)
+ * Changes applied:
+ * - Removed gradients and pulsing animations from the header
+ * - Simplified visual treatments for a calm, minimal look
+ * - Kept layout and existing logic intact
+ * - Header uses plain divs (no framer-motion) and soft-blue accents
+ */
+
+/* AILoadingAnimation kept as-is visually (it's fine to keep loader animations) */
 const AILoadingAnimation = () => (
   <motion.div
     className="flex flex-col items-center justify-center py-12 px-6"
@@ -77,15 +87,13 @@ const AILoadingAnimation = () => (
         ))}
       </motion.div>
 
-      <motion.div 
-        className="mt-6 px-4 py-2 bg-blue-50 rounded-lg border border-blue-200"
-        animate={{ scale: [1, 1.02, 1] }}
-        transition={{ duration: 3, repeat: Infinity }}
+      <div 
+        className="mt-6 px-4 py-2 bg-blue-50 rounded-lg border border-blue-100"
       >
         <p className="text-xs text-blue-700 font-semibold">
           🚀 Powered by Dynamic AI - Fresh Analysis Every Time
         </p>
-      </motion.div>
+      </div>
     </div>
 
     {/* Progress Indicator */}
@@ -99,24 +107,24 @@ const AILoadingAnimation = () => (
   </motion.div>
 );
 
-// Modern Upload Area Component - Fully Responsive
+/* ModernUploadArea - mostly kept intact but visual accents are softened */
 const ModernUploadArea = ({ dragActive, onDragHandlers, onFileClick, error, fileInputRef }) => (
   <motion.div
-    className="relative overflow-hidden bg-white rounded-2xl sm:rounded-3xl border-2 border-dashed border-gray-300 shadow-sm mx-4 sm:mx-0"
+    className="relative overflow-hidden bg-white rounded-2xl sm:rounded-3xl border-2 border-dashed border-gray-200 shadow-sm mx-4 sm:mx-0"
     {...onDragHandlers}
     whileHover={{ scale: 1.01 }}
     transition={{ type: "spring", stiffness: 300 }}
     style={{
-      borderColor: dragActive ? '#3B82F6' : '#D1D5DB',
-      backgroundColor: dragActive ? '#EFF6FF' : '#FFFFFF'
+      borderColor: dragActive ? '#60A5FA' : '#E5E7EB',
+      backgroundColor: dragActive ? '#F0F9FF' : '#FFFFFF'
     }}
   >
-    {/* Background Pattern */}
-    <div className="absolute inset-0 opacity-5 hidden sm:block">
-      <svg className="w-full h-full" viewBox="0 0 100 100">
+    {/* Subtle Background Pattern */}
+    <div className="absolute inset-0 opacity-4 hidden sm:block">
+      <svg className="w-full h-full" viewBox="0 0 100 100" aria-hidden>
         <defs>
-          <pattern id="uploadGrid" width="10" height="10" patternUnits="userSpaceOnUse">
-            <path d="M 10 0 L 0 0 0 10" fill="none" stroke="currentColor" strokeWidth="0.5"/>
+          <pattern id="uploadGrid" width="12" height="12" patternUnits="userSpaceOnUse">
+            <path d="M 12 0 L 0 0 0 12" fill="none" stroke="currentColor" strokeWidth="0.4"/>
           </pattern>
         </defs>
         <rect width="100" height="100" fill="url(#uploadGrid)" />
@@ -125,43 +133,32 @@ const ModernUploadArea = ({ dragActive, onDragHandlers, onFileClick, error, file
     
     <div className="relative p-6 sm:p-12 lg:p-16">
       <div className="text-center">
-        {/* Animated Upload Icon - Responsive sizes */}
+        {/* Upload Icon */}
         <motion.div
           className="relative inline-block mb-6 sm:mb-8"
           animate={{
-            y: dragActive ? -10 : 0,
-            scale: dragActive ? 1.1 : 1
+            y: dragActive ? -6 : 0,
+            scale: dragActive ? 1.03 : 1
           }}
-          transition={{ type: "spring", stiffness: 300 }}
+          transition={{ type: "spring", stiffness: 250 }}
         >
-          {/* Main Upload Container - Responsive */}
-          <motion.div
-            className={`w-16 h-16 sm:w-20 sm:h-20 rounded-xl sm:rounded-2xl flex items-center justify-center shadow-md ${
-              dragActive 
-                ? 'bg-slate-700' 
-                : 'bg-gray-200'
+          <div
+            className={`w-16 h-16 sm:w-20 sm:h-20 rounded-xl sm:rounded-2xl flex items-center justify-center shadow-sm ${
+              dragActive ? 'bg-blue-600' : 'bg-blue-50'
             }`}
           >
-            <Upload className={`h-8 w-8 sm:h-10 sm:w-10 ${
-              dragActive ? 'text-white' : 'text-gray-400'
-            }`} />
-          </motion.div>
-          
-          {/* Floating Icons - Responsive positioning */}
-          <div
-            className="absolute -top-1 -right-1 sm:-top-2 sm:-right-2 w-6 h-6 sm:w-8 sm:h-8 bg-green-500 rounded-lg sm:rounded-xl flex items-center justify-center shadow-sm"
-          >
-            <Sparkles className="h-3 w-3 sm:h-4 sm:w-4 text-white" />
+            <Upload className={`h-8 w-8 sm:h-10 sm:w-10 ${dragActive ? 'text-white' : 'text-blue-600'}`} />
           </div>
-          
+
+          {/* Small subtle accent corner */}
           <div
-            className="absolute -bottom-1 -left-1 sm:-bottom-2 sm:-left-2 w-5 h-5 sm:w-6 sm:h-6 bg-purple-500 rounded-md sm:rounded-lg flex items-center justify-center shadow-sm"
+            className="absolute -top-1 -right-1 w-6 h-6 sm:w-8 sm:h-8 bg-blue-100 rounded-md flex items-center justify-center shadow-sm"
           >
-            <Zap className="h-2.5 w-2.5 sm:h-3 sm:w-3 text-white" />
+            <Sparkles className="h-3 w-3 sm:h-4 sm:w-4 text-blue-600" />
           </div>
         </motion.div>
         
-        {/* Title and Description - Responsive text */}
+        {/* Title and Description */}
         <motion.h3 
           className="text-2xl sm:text-3xl font-bold text-gray-900 mb-3 sm:mb-4 px-2"
           initial={{ opacity: 0, y: 20 }}
@@ -181,17 +178,17 @@ const ModernUploadArea = ({ dragActive, onDragHandlers, onFileClick, error, file
           to boost your career prospects and land your dream job.
         </motion.p>
         
-        {/* Upload Button - Responsive */}
+        {/* Upload Button */}
         <motion.button
           onClick={onFileClick}
-          className="inline-flex items-center px-6 py-3 sm:px-8 sm:py-4 text-base sm:text-lg font-semibold rounded-xl sm:rounded-2xl text-white bg-slate-700 hover:bg-slate-800 shadow-sm transition-colors duration-200"
+          className="inline-flex items-center px-6 py-3 sm:px-8 sm:py-4 text-base sm:text-lg font-semibold rounded-xl sm:rounded-2xl text-white bg-blue-600 hover:bg-blue-700 shadow-sm transition-colors duration-200"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.6 }}
         >
           <motion.div
             animate={{ rotate: [0, 360] }}
-            transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
+            transition={{ duration: 2.5, repeat: Infinity, ease: "linear" }}
             className="mr-2 sm:mr-3"
           >
             <FileText className="h-5 w-5 sm:h-6 sm:w-6" />
@@ -213,52 +210,41 @@ const ModernUploadArea = ({ dragActive, onDragHandlers, onFileClick, error, file
           className="hidden"
         />
         
-        {/* Feature Badges - Responsive grid */}
-        <motion.div 
+        {/* Feature Badges - softened visuals */}
+        <div 
           className="mt-6 sm:mt-10 grid grid-cols-2 sm:flex sm:items-center sm:justify-center sm:space-x-8 gap-4 sm:gap-0 text-xs sm:text-sm px-4"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.8 }}
         >
           {[
-            { icon: Shield, label: 'PDF Only', color: 'green' },
-            { icon: Target, label: 'Max 10MB', color: 'blue' },
-            { icon: Brain, label: 'Dynamic AI', color: 'purple' },
-            { icon: Zap, label: 'Fresh Analysis', color: 'orange' }
-          ].map(({ icon: Icon, label, color }, index) => (
-            <motion.div
+            { icon: Shield, label: 'PDF Only' },
+            { icon: Target, label: 'Max 10MB' },
+            { icon: Brain, label: 'Dynamic AI' },
+            { icon: Zap, label: 'Fresh Analysis' }
+          ].map(({ icon: Icon, label }, index) => (
+            <div
               key={label}
               className="flex items-center justify-center sm:justify-start space-x-2"
-              whileHover={{ scale: 1.1 }}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ 
-                delay: 0.9 + (0.1 * index),
-                type: "spring", 
-                stiffness: 400 
-              }}
             >
-              <div className={`w-2 h-2 sm:w-3 sm:h-3 bg-${color}-500 rounded-full shadow-lg`} />
+              <div className="w-2 h-2 sm:w-3 sm:h-3 bg-blue-400 rounded-full shadow-sm" />
               <span className="text-gray-600 font-medium">{label}</span>
-              <Icon className={`h-3 w-3 sm:h-4 sm:w-4 text-${color}-500`} />
-            </motion.div>
+              <Icon className="h-3 w-3 sm:h-4 sm:w-4 text-blue-500" />
+            </div>
           ))}
-        </motion.div>
+        </div>
         
-        {/* Error Display - Responsive */}
+        {/* Error Display */}
         <AnimatePresence>
           {error && (
             <motion.div
-              initial={{ opacity: 0, y: 10, scale: 0.9 }}
+              initial={{ opacity: 0, y: 10, scale: 0.98 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -10, scale: 0.9 }}
+              exit={{ opacity: 0, y: -10, scale: 0.98 }}
               className="mt-6 sm:mt-8 mx-auto max-w-sm sm:max-w-md px-4"
             >
-              <div className="p-3 sm:p-4 bg-red-50 border border-red-200 rounded-lg sm:rounded-xl shadow-lg">
+              <div className="p-3 sm:p-4 bg-red-50 border border-red-200 rounded-lg sm:rounded-xl shadow-sm">
                 <div className="flex items-center justify-center">
                   <motion.div
-                    animate={{ rotate: [0, 10, -10, 0] }}
-                    transition={{ duration: 0.5 }}
+                    animate={{ rotate: [0, 8, -8, 0] }}
+                    transition={{ duration: 0.6 }}
                   >
                     <AlertCircle className="h-4 w-4 sm:h-5 sm:w-5 text-red-600 mr-2 sm:mr-3 flex-shrink-0" />
                   </motion.div>
@@ -273,95 +259,52 @@ const ModernUploadArea = ({ dragActive, onDragHandlers, onFileClick, error, file
   </motion.div>
 );
 
-// Enhanced Header Component - Fully Responsive
+/* Simplified, Soft-Colored Analyzer Header (no gradients, no pulsing, no motion) */
 const AnalyzerHeader = () => (
-  <motion.div
-    initial={{ opacity: 0, y: -30 }}
-    animate={{ opacity: 1, y: 0 }}
-    transition={{ duration: 0.8 }}
-    className="text-center mb-8 sm:mb-12 px-4"
-  >
-    {/* Logo and Title - Responsive layout */}
+  <div className="text-center mb-8 sm:mb-12 px-4">
+    {/* Logo and Title */}
     <div className="flex flex-col sm:flex-row items-center justify-center mb-4 sm:mb-6 space-y-4 sm:space-y-0 sm:space-x-4">
-      <motion.div
-        className="relative"
-        whileHover={{ scale: 1.1, rotate: 5 }}
-        transition={{ type: "spring", stiffness: 300 }}
-      >
-        <div className="w-12 h-12 sm:w-16 sm:h-16 bg-gradient-to-br from-blue-600 via-purple-600 to-indigo-700 rounded-xl sm:rounded-2xl shadow-xl sm:shadow-2xl flex items-center justify-center">
-          <Brain className="h-6 w-6 sm:h-8 sm:w-8 text-white" />
-          
-          {/* Pulsing Effect */}
-          <motion.div
-            className="absolute inset-0 bg-gradient-to-br from-blue-400 to-purple-400 rounded-xl sm:rounded-2xl opacity-20"
-            animate={{
-              scale: [1, 1.2, 1],
-              opacity: [0.2, 0.4, 0.2]
-            }}
-            transition={{
-              duration: 3,
-              repeat: Infinity,
-              ease: "easeInOut"
-            }}
-          />
+      <div className="relative">
+        <div className="w-12 h-12 sm:w-14 sm:h-14 bg-blue-50 rounded-lg flex items-center justify-center border border-blue-100 shadow-sm">
+          <Brain className="h-6 w-6 text-blue-600" />
         </div>
-        
-        {/* Status Indicator - Responsive size */}
-        <motion.div
-          className="absolute -top-0.5 -right-0.5 sm:-top-1 sm:-right-1 w-3 h-3 sm:w-4 sm:h-4 bg-green-400 rounded-full border-2 border-white shadow-lg"
-          animate={{ scale: [1, 1.3, 1] }}
-          transition={{ duration: 2, repeat: Infinity }}
-        >
-          <CheckCircle2 className="h-1.5 w-1.5 sm:h-2 sm:w-2 text-white" />
-        </motion.div>
-      </motion.div>
+
+        {/* Status Dot (subtle) */}
+        <div className="absolute -top-0.5 -right-0.5 w-3 h-3 sm:w-3 sm:h-3 bg-white rounded-full border border-blue-100 shadow-sm flex items-center justify-center">
+          <CheckCircle2 className="h-2 w-2 text-blue-500" />
+        </div>
+      </div>
       
       <div className="text-center sm:text-left">
-        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black bg-gradient-to-r from-gray-900 via-blue-800 to-purple-800 bg-clip-text text-transparent leading-tight">
-          AI Career Mentor - Resume Analyzer
+        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-gray-900 leading-tight">
+          AI Career Mentor System - Resume Analyzer
         </h1>
-        <p className="text-sm sm:text-lg text-gray-500 font-semibold tracking-wide mt-1">
+        <p className="text-sm sm:text-lg text-gray-500 font-medium tracking-wide mt-1">
           Powered by Dynamic AI Intelligence
         </p>
       </div>
     </div>
     
-    {/* Feature Icons - Responsive grid */}
-    <motion.div
-      className="grid grid-cols-2 sm:flex sm:items-center sm:justify-center sm:space-x-6 lg:space-x-8 gap-4 sm:gap-0 mt-6 sm:mt-8 max-w-2xl mx-auto"
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.7 }}
-    >
+    {/* Feature Icons - subtle and minimal */}
+    <div className="flex items-center justify-center gap-6 mt-6 sm:mt-8 max-w-2xl mx-auto">
       {[
         { icon: Stars, label: 'Dynamic AI' },
         { icon: Target, label: 'ATS Check' },
         { icon: Lightbulb, label: 'Smart Tips' },
         { icon: Rocket, label: 'Career Boost' }
       ].map(({ icon: Icon, label }, index) => (
-        <motion.div
-          key={label}
-          className="flex flex-col items-center"
-          whileHover={{ scale: 1.1, y: -5 }}
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ 
-            delay: 0.8 + (0.1 * index),
-            type: "spring", 
-            stiffness: 400 
-          }}
-        >
-          <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-blue-100 to-purple-100 rounded-lg sm:rounded-xl flex items-center justify-center mb-2 shadow-lg">
+        <div key={label} className="flex flex-col items-center">
+          <div className="w-10 h-10 sm:w-12 sm:h-12 bg-blue-50 rounded-lg flex items-center justify-center mb-2 border border-blue-100 shadow-sm">
             <Icon className="h-5 w-5 sm:h-6 sm:w-6 text-blue-600" />
           </div>
           <span className="text-xs sm:text-sm font-semibold text-gray-700 text-center">{label}</span>
-        </motion.div>
+        </div>
       ))}
-    </motion.div>
-  </motion.div>
+    </div>
+  </div>
 );
 
-export function ResumeAnalyzer() {
+export function JobMatcher() {
   const { setResumeAnalysis, setLoading, isLoading } = useApp();
   const [dragActive, setDragActive] = useState(false);
   const [analysis, setAnalysis] = useState(null);
@@ -438,7 +381,6 @@ export function ResumeAnalyzer() {
 
       // Enhanced processing with dynamic data
       const processedAnalysis = {
-        // Keep original scores from AI analysis
         overallScore: Math.round(analysisResult.overallScore || 45),
         scores: {
           content: Math.round(analysisResult.scores?.content || 40),
@@ -448,26 +390,18 @@ export function ResumeAnalyzer() {
           format: Math.round(analysisResult.scores?.format || 55)
         },
         atsScore: Math.round(analysisResult.atsScore || 70),
-        
-        // Enhanced analysis data
-        isActualResume: analysisResult.isActualResume || true,
+        isActualResume: analysisResult.isActualResume ?? true,
         contentType: analysisResult.contentType || 'resume',
         documentDescription: analysisResult.documentDescription || 'Resume analysis completed',
-        
-        // Dynamic feedback
         strengths: analysisResult.strengths || ["Resume contains professional information"],
         improvements: analysisResult.improvements || ["Add more quantified achievements"],
         recommendations: analysisResult.recommendations || ["Use action verbs", "Include metrics"],
-        
-        // Metadata
         filename: file.name,
         analyzedAt: new Date().toISOString(),
         analysisId: analysisResult.analysisId || Math.random().toString(36).substring(2, 10),
         sessionNonce: analysisResult.sessionNonce || Math.floor(Math.random() * 1000000),
         analysisMethod: analysisResult.analysisMethod || 'Dynamic Analysis',
         confidence: analysisResult.confidence || 'high',
-        
-        // Enhanced stats
         textStats: {
           wordCount: resumeText.split(' ').length,
           lineCount: resumeText.split('\n').length,
@@ -476,8 +410,6 @@ export function ResumeAnalyzer() {
           hasEmail: analysisResult.textStats?.hasEmail || false,
           hasPhone: analysisResult.textStats?.hasPhone || false
         },
-        
-        // Dynamic factors for debugging
         dynamicFactors: analysisResult.dynamicFactors || {}
       };
 
@@ -517,7 +449,7 @@ export function ResumeAnalyzer() {
       
       const link = document.createElement('a');
       link.href = url;
-      link.download = `ai-career-mentor-analysis-${analysis.analysisId || 'report'}-${new Date().toISOString().split('T')[0]}.txt`;
+      link.download = `ai-career-mentor-system-analysis-${analysis.analysisId || 'report'}-${new Date().toISOString().split('T')[0]}.txt`;
       
       document.body.appendChild(link);
       link.click();
@@ -641,7 +573,7 @@ ${analysisData.isActualResume ?
 ⚠️  Consider uploading a professional resume
 ⚠️  Current document may not be suitable for job applications`}
 
-Generated by AI Career Mentor Dynamic AI v7.0
+Generated by AI Career Mentor System Dynamic AI v7.0
 Analysis ID: ${analysisData.analysisId || 'N/A'} | Powered by Advanced Machine Learning
     `.trim();
   };
@@ -701,7 +633,7 @@ Analysis ID: ${analysisData.analysisId || 'N/A'} | Powered by Advanced Machine L
             transition={{ duration: 0.6 }}
             className="space-y-6 sm:space-y-8"
           >
-            {/* Enhanced Results Header - Responsive */}
+            {/* Results Header */}
             <motion.div
               className="bg-white rounded-2xl sm:rounded-3xl shadow-xl sm:shadow-2xl border border-gray-100 p-6 sm:p-8 mx-4 sm:mx-0"
               initial={{ opacity: 0, scale: 0.95 }}
@@ -710,13 +642,11 @@ Analysis ID: ${analysisData.analysisId || 'N/A'} | Powered by Advanced Machine L
             >
               <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 sm:gap-6">
                 <div className="flex flex-col sm:flex-row items-start sm:items-center w-full lg:w-auto">
-                  <motion.div
-                    className="w-12 h-12 sm:w-16 sm:h-16 bg-gradient-to-br from-green-500 to-emerald-500 rounded-xl sm:rounded-2xl flex items-center justify-center shadow-lg sm:shadow-xl mb-4 sm:mb-0 sm:mr-4 lg:mr-6 mx-auto sm:mx-0"
-                    whileHover={{ scale: 1.1, rotate: 5 }}
-                    transition={{ type: "spring", stiffness: 300 }}
+                  <div
+                    className="w-12 h-12 sm:w-16 sm:h-16 bg-green-50 rounded-xl sm:rounded-2xl flex items-center justify-center shadow-sm mb-4 sm:mb-0 sm:mr-4 lg:mr-6 mx-auto sm:mx-0"
                   >
-                    <CheckCircle2 className="h-6 w-6 sm:h-8 sm:w-8 text-white" />
-                  </motion.div>
+                    <CheckCircle2 className="h-6 w-6 sm:h-8 sm:w-8 text-green-600" />
+                  </div>
                   <div className="text-center sm:text-left w-full sm:w-auto">
                     <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">
                       🎉 Dynamic Analysis Complete!
