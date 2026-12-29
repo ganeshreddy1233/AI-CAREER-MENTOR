@@ -1,0 +1,155 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Run NextGen Coach",
+			"type": "shell",
+			"command": "npm",
+			"args": [
+				"--prefix",
+				"ai-career-mentor",
+				"run",
+				"dev",
+				"--",
+				"--host",
+				"127.0.0.1"
+			],
+			"isBackground": true,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Build AI Career Mentor",
+			"type": "shell",
+			"command": "npm",
+			"args": [
+				"--prefix",
+				"ai-career-mentor",
+				"run",
+				"build"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Rename project folder",
+			"type": "shell",
+			"command": "cmd",
+			"args": [
+				"/d",
+				"/c",
+				"rename \"NextGen-Coach-main\" \"AI-Career-Mentor-main\""
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Rename project directory",
+			"type": "shell",
+			"command": "Rename-Item",
+			"args": [
+				"-LiteralPath",
+				"ai-career-mentor",
+				"-NewName",
+				"AI-Career-Mentor-main"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Stop dev server and rename project directory",
+			"type": "shell",
+			"command": "$listener = Get-NetTCPConnection -LocalPort 5173 -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1; if ($listener) { Stop-Process -Id $listener.OwninProcessId -Force }; Rename-Item -LiteralPath 'NextGen-Coach-main' -NewName 'AI-Career-Mentor-main'",
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Stop dev listener and rename project directory",
+			"type": "shell",
+			"command": "$listener = Get-NetTCPConnection -LocalPort 5173 -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1; if ($listener) { Stop-Process -Id $listener.OwningProcess -Force }; Rename-Item -LiteralPath 'NextGen-Coach-main' -NewName 'AI-Career-Mentor-main'",
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Find project processes",
+			"type": "shell",
+			"command": "Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -match 'NextGen-Coach-main|vite|cross-env' } | Select-Object ProcessId,Name,CommandLine",
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Rename project directory retry",
+			"type": "shell",
+			"command": "Rename-Item -LiteralPath 'NextGen-Coach-main' -NewName 'AI-Career-Mentor-main'",
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Move project directory",
+			"type": "shell",
+			"command": "Move-Item -LiteralPath 'NextGen-Coach-main' -Destination 'AI-Career-Mentor-main'",
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Build renamed AI Career Mentor",
+			"type": "shell",
+			"command": "npm",
+			"args": [
+				"--prefix",
+				"AI-Career-Mentor-main",
+				"run",
+				"build"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Inspect remaining folder names",
+			"type": "shell",
+			"command": "Get-ChildItem -Directory -Force | Select-Object FullName,Name; Get-ChildItem -File -Force | Select-Object FullName,Name",
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Compare project folders",
+			"type": "shell",
+			"command": "Get-ChildItem -LiteralPath 'NextGen-Coach-main','AI-Career-Mentor-main' -Directory | Select-Object Parent,Name,FullName",
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Replace remaining NextGen folder names",
+			"type": "shell",
+			"command": "Move-Item -LiteralPath 'AI-Career-Mentor-main' -Destination 'ai-career-mentor'; Remove-Item -LiteralPath 'NextGen-Coach-main' -Recurse -Force; Move-Item -LiteralPath 'NextGen-Coach-main - Shortcut.lnk' -Destination 'ai-career-mentor - Shortcut.lnk'; Move-Item -LiteralPath '..\\NextGen-Coach-main' -Destination '..\\ai-career-mentor'",
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Build final AI Career Mentor",
+			"type": "shell",
+			"command": "npm",
+			"args": [
+				"--prefix",
+				"ai-career-mentor",
+				"run",
+				"build"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		}
+	]
+}

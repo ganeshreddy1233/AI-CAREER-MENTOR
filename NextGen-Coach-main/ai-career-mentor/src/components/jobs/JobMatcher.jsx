@@ -1,0 +1,716 @@
+// ResumeAnalyzer.jsx
+import React, { useState, useRef } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { 
+  Upload, 
+  FileText, 
+  AlertCircle, 
+  Download, 
+  RotateCcw,
+  Sparkles,
+  Brain,
+  Cpu,
+  Zap,
+  CheckCircle2,
+  Stars,
+  Rocket,
+  Shield,
+  Target,
+  Lightbulb
+} from 'lucide-react';
+import { LoadingSpinner } from '../common/LoadingSpinner';
+import { ConfettiEffect } from '../common/ConfettiEffect';
+import { ScoreDisplay } from '../resume/ScoreDisplay';
+import { FeedbackPanel } from '../resume/FeedbackPanel';
+import { pdfParser } from '../../utils/pdfParser';
+import { geminiService } from '../../utils/geminiApi';
+import { storageService } from '../../utils/localStorage';
+import { useApp } from '../../hooks/useApp';
+
+/**
+ * Theme: Soft Colored Minimal (accent: soft blue)
+ * Changes applied:
+ * - Removed gradients and pulsing animations from the header
+ * - Simplified visual treatments for a calm, minimal look
+ * - Kept layout and existing logic intact
+ * - Header uses plain divs (no framer-motion) and soft-blue accents
+ */
+
+/* AILoadingAnimation kept as-is visually (it's fine to keep loader animations) */
+const AILoadingAnimation = () => (
+  <motion.div
+    className="flex flex-col items-center justify-center py-12 px-6"
+    initial={{ opacity: 0 }}
+    animate={{ opacity: 1 }}
+    transition={{ duration: 0.3 }}
+  >
+    {/* Animated AI Brain */}
+    <motion.div className="relative mb-8">
+      <div className="w-20 h-20 bg-slate-700 rounded-full flex items-center justify-center shadow-lg">
+        <Brain className="h-10 w-10 text-white" />
+      </div>
+    </motion.div>
+
+    {/* Dynamic Text Animation */}
+    <div className="text-center space-y-4">
+      <motion.h3 
+        className="text-2xl font-bold text-gray-800"
+        animate={{ opacity: [1, 0.7, 1] }}
+        transition={{ duration: 2, repeat: Infinity }}
+      >
+        🧠 Dynamic AI Analysis in Progress
+      </motion.h3>
+      
+      <motion.div className="space-y-2">
+        {[
+          "🔍 Analyzing document type and authenticity...",
+          "📊 Evaluating content quality and structure...", 
+          "🎯 Calculating personalized ATS compatibility...",
+          "💡 Generating unique improvement insights...",
+          "⚡ Preparing dynamic recommendations..."
+        ].map((text, index) => (
+          <motion.p
+            key={index}
+            className="text-sm text-gray-600 font-medium"
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ 
+              delay: index * 1.5,
+              duration: 0.8,
+              repeat: Infinity,
+              repeatType: "loop",
+              repeatDelay: 6
+            }}
+          >
+            {text}
+          </motion.p>
+        ))}
+      </motion.div>
+
+      <div 
+        className="mt-6 px-4 py-2 bg-blue-50 rounded-lg border border-blue-100"
+      >
+        <p className="text-xs text-blue-700 font-semibold">
+          🚀 Powered by Dynamic AI - Fresh Analysis Every Time
+        </p>
+      </div>
+    </div>
+
+    {/* Progress Indicator */}
+    <motion.div className="mt-8 w-64 h-2 bg-gray-200 rounded-full overflow-hidden">
+      <motion.div
+        className="h-full bg-slate-500"
+        animate={{ x: ["-100%", "100%"] }}
+        transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
+      />
+    </motion.div>
+  </motion.div>
+);
+
+/* ModernUploadArea - mostly kept intact but visual accents are softened */
+const ModernUploadArea = ({ dragActive, onDragHandlers, onFileClick, error, fileInputRef }) => (
+  <motion.div
+    className="relative overflow-hidden bg-white rounded-2xl sm:rounded-3xl border-2 border-dashed border-gray-200 shadow-sm mx-4 sm:mx-0"
+    {...onDragHandlers}
+    whileHover={{ scale: 1.01 }}
+    transition={{ type: "spring", stiffness: 300 }}
+    style={{
+      borderColor: dragActive ? '#60A5FA' : '#E5E7EB',
+      backgroundColor: dragActive ? '#F0F9FF' : '#FFFFFF'
+    }}
+  >
+    {/* Subtle Background Pattern */}
+    <div className="absolute inset-0 opacity-4 hidden sm:block">
+      <svg className="w-full h-full" viewBox="0 0 100 100" aria-hidden>
+        <defs>
+          <pattern id="uploadGrid" width="12" height="12" patternUnits="userSpaceOnUse">
+            <path d="M 12 0 L 0 0 0 12" fill="none" stroke="currentColor" strokeWidth="0.4"/>
+          </pattern>
+        </defs>
+        <rect width="100" height="100" fill="url(#uploadGrid)" />
+      </svg>
+    </div>
+    
+    <div className="relative p-6 sm:p-12 lg:p-16">
+      <div className="text-center">
+        {/* Upload Icon */}
+        <motion.div
+          className="relative inline-block mb-6 sm:mb-8"
+          animate={{
+            y: dragActive ? -6 : 0,
+            scale: dragActive ? 1.03 : 1
+          }}
+          transition={{ type: "spring", stiffness: 250 }}
+        >
+          <div
+            className={`w-16 h-16 sm:w-20 sm:h-20 rounded-xl sm:rounded-2xl flex items-center justify-center shadow-sm ${
+              dragActive ? 'bg-blue-600' : 'bg-blue-50'
+            }`}
+          >
+            <Upload className={`h-8 w-8 sm:h-10 sm:w-10 ${dragActive ? 'text-white' : 'text-blue-600'}`} />
+          </div>
+
+          {/* Small subtle accent corner */}
+          <div
+            className="absolute -top-1 -right-1 w-6 h-6 sm:w-8 sm:h-8 bg-blue-100 rounded-md flex items-center justify-center shadow-sm"
+          >
+            <Sparkles className="h-3 w-3 sm:h-4 sm:w-4 text-blue-600" />
+          </div>
+        </motion.div>
+        
+        {/* Title and Description */}
+        <motion.h3 
+          className="text-2xl sm:text-3xl font-bold text-gray-900 mb-3 sm:mb-4 px-2"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.2 }}
+        >
+          {dragActive ? '🎯 Drop Your Resume Here!' : '📄 Upload Your Resume'}
+        </motion.h3>
+        
+        <motion.p 
+          className="text-gray-600 mb-6 sm:mb-8 max-w-sm sm:max-w-lg mx-auto text-base sm:text-lg leading-relaxed px-4"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.4 }}
+        >
+          Upload your PDF resume for comprehensive dynamic analysis with personalized insights 
+          to boost your career prospects and land your dream job.
+        </motion.p>
+        
+        {/* Upload Button */}
+        <motion.button
+          onClick={onFileClick}
+          className="inline-flex items-center px-6 py-3 sm:px-8 sm:py-4 text-base sm:text-lg font-semibold rounded-xl sm:rounded-2xl text-white bg-blue-600 hover:bg-blue-700 shadow-sm transition-colors duration-200"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.6 }}
+        >
+          <motion.div
+            animate={{ rotate: [0, 360] }}
+            transition={{ duration: 2.5, repeat: Infinity, ease: "linear" }}
+            className="mr-2 sm:mr-3"
+          >
+            <FileText className="h-5 w-5 sm:h-6 sm:w-6" />
+          </motion.div>
+          Choose PDF File
+          <motion.div
+            animate={{ x: [0, 5, 0] }}
+            transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
+            className="ml-2 sm:ml-3"
+          >
+            <Rocket className="h-4 w-4 sm:h-5 sm:w-5" />
+          </motion.div>
+        </motion.button>
+        
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept=".pdf"
+          className="hidden"
+        />
+        
+        {/* Feature Badges - softened visuals */}
+        <div 
+          className="mt-6 sm:mt-10 grid grid-cols-2 sm:flex sm:items-center sm:justify-center sm:space-x-8 gap-4 sm:gap-0 text-xs sm:text-sm px-4"
+        >
+          {[
+            { icon: Shield, label: 'PDF Only' },
+            { icon: Target, label: 'Max 10MB' },
+            { icon: Brain, label: 'Dynamic AI' },
+            { icon: Zap, label: 'Fresh Analysis' }
+          ].map(({ icon: Icon, label }, index) => (
+            <div
+              key={label}
+              className="flex items-center justify-center sm:justify-start space-x-2"
+            >
+              <div className="w-2 h-2 sm:w-3 sm:h-3 bg-blue-400 rounded-full shadow-sm" />
+              <span className="text-gray-600 font-medium">{label}</span>
+              <Icon className="h-3 w-3 sm:h-4 sm:w-4 text-blue-500" />
+            </div>
+          ))}
+        </div>
+        
+        {/* Error Display */}
+        <AnimatePresence>
+          {error && (
+            <motion.div
+              initial={{ opacity: 0, y: 10, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -10, scale: 0.98 }}
+              className="mt-6 sm:mt-8 mx-auto max-w-sm sm:max-w-md px-4"
+            >
+              <div className="p-3 sm:p-4 bg-red-50 border border-red-200 rounded-lg sm:rounded-xl shadow-sm">
+                <div className="flex items-center justify-center">
+                  <motion.div
+                    animate={{ rotate: [0, 8, -8, 0] }}
+                    transition={{ duration: 0.6 }}
+                  >
+                    <AlertCircle className="h-4 w-4 sm:h-5 sm:w-5 text-red-600 mr-2 sm:mr-3 flex-shrink-0" />
+                  </motion.div>
+                  <p className="text-sm sm:text-base text-red-700 font-semibold text-center">{error}</p>
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </div>
+  </motion.div>
+);
+
+/* Simplified, Soft-Colored Analyzer Header (no gradients, no pulsing, no motion) */
+const AnalyzerHeader = () => (
+  <div className="text-center mb-8 sm:mb-12 px-4">
+    {/* Logo and Title */}
+    <div className="flex flex-col sm:flex-row items-center justify-center mb-4 sm:mb-6 space-y-4 sm:space-y-0 sm:space-x-4">
+      <div className="relative">
+        <div className="w-12 h-12 sm:w-14 sm:h-14 bg-blue-50 rounded-lg flex items-center justify-center border border-blue-100 shadow-sm">
+          <Brain className="h-6 w-6 text-blue-600" />
+        </div>
+
+        {/* Status Dot (subtle) */}
+        <div className="absolute -top-0.5 -right-0.5 w-3 h-3 sm:w-3 sm:h-3 bg-white rounded-full border border-blue-100 shadow-sm flex items-center justify-center">
+          <CheckCircle2 className="h-2 w-2 text-blue-500" />
+        </div>
+      </div>
+      
+      <div className="text-center sm:text-left">
+        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-gray-900 leading-tight">
+          AI Career Mentor - Resume Analyzer
+        </h1>
+        <p className="text-sm sm:text-lg text-gray-500 font-medium tracking-wide mt-1">
+          Powered by Dynamic AI Intelligence
+        </p>
+      </div>
+    </div>
+    
+    {/* Feature Icons - subtle and minimal */}
+    <div className="flex items-center justify-center gap-6 mt-6 sm:mt-8 max-w-2xl mx-auto">
+      {[
+        { icon: Stars, label: 'Dynamic AI' },
+        { icon: Target, label: 'ATS Check' },
+        { icon: Lightbulb, label: 'Smart Tips' },
+        { icon: Rocket, label: 'Career Boost' }
+      ].map(({ icon: Icon, label }, index) => (
+        <div key={label} className="flex flex-col items-center">
+          <div className="w-10 h-10 sm:w-12 sm:h-12 bg-blue-50 rounded-lg flex items-center justify-center mb-2 border border-blue-100 shadow-sm">
+            <Icon className="h-5 w-5 sm:h-6 sm:w-6 text-blue-600" />
+          </div>
+          <span className="text-xs sm:text-sm font-semibold text-gray-700 text-center">{label}</span>
+        </div>
+      ))}
+    </div>
+  </div>
+);
+
+export function JobMatcher() {
+  const { setResumeAnalysis, setLoading, isLoading } = useApp();
+  const [dragActive, setDragActive] = useState(false);
+  const [analysis, setAnalysis] = useState(null);
+  const [error, setError] = useState(null);
+  const [showConfetti, setShowConfetti] = useState(false);
+  const [analysisId, setAnalysisId] = useState(null);
+  const fileInputRef = useRef(null);
+
+  const handleDrag = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.type === "dragenter" || e.type === "dragover") {
+      setDragActive(true);
+    } else if (e.type === "dragleave") {
+      setDragActive(false);
+    }
+  };
+
+  const handleDrop = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setDragActive(false);
+    
+    const files = e.dataTransfer.files;
+    if (files && files[0]) {
+      handleFile(files[0]);
+    }
+  };
+
+  const handleFileInput = (e) => {
+    const files = e.target.files;
+    if (files && files[0]) {
+      handleFile(files[0]);
+    }
+  };
+
+  const handleFile = async (file) => {
+    console.log('🔍 Processing file:', file.name);
+    
+    if (!file.type.includes('pdf')) {
+      setError('Please upload a PDF file');
+      return;
+    }
+
+    if (file.size > 10 * 1024 * 1024) {
+      setError('File size must be less than 10MB');
+      return;
+    }
+
+    // Clear previous results immediately
+    setError(null);
+    setAnalysis(null);
+    setResumeAnalysis(null);
+    setAnalysisId(null);
+    setShowConfetti(false);
+    setLoading(true);
+
+    try {
+      console.log('📄 Extracting text from PDF...');
+      const resumeText = await pdfParser.extractTextFromPDF(file);
+      console.log('✅ Text extracted, length:', resumeText.length);
+      
+      if (!resumeText || resumeText.length < 50) {
+        throw new Error('PDF appears to have insufficient text content. Please ensure your resume has readable text.');
+      }
+      
+      console.log('🤖 Starting dynamic AI analysis...');
+      const analysisResult = await geminiService.analyzeResume(resumeText);
+      console.log('✅ Dynamic analysis complete:', analysisResult);
+      
+      if (analysisResult.error) {
+        throw new Error(analysisResult.error);
+      }
+
+      // Enhanced processing with dynamic data
+      const processedAnalysis = {
+        overallScore: Math.round(analysisResult.overallScore || 45),
+        scores: {
+          content: Math.round(analysisResult.scores?.content || 40),
+          skills: Math.round(analysisResult.scores?.skills || 35),
+          experience: Math.round(analysisResult.scores?.experience || 50),
+          education: Math.round(analysisResult.scores?.education || 60),
+          format: Math.round(analysisResult.scores?.format || 55)
+        },
+        atsScore: Math.round(analysisResult.atsScore || 70),
+        isActualResume: analysisResult.isActualResume ?? true,
+        contentType: analysisResult.contentType || 'resume',
+        documentDescription: analysisResult.documentDescription || 'Resume analysis completed',
+        strengths: analysisResult.strengths || ["Resume contains professional information"],
+        improvements: analysisResult.improvements || ["Add more quantified achievements"],
+        recommendations: analysisResult.recommendations || ["Use action verbs", "Include metrics"],
+        filename: file.name,
+        analyzedAt: new Date().toISOString(),
+        analysisId: analysisResult.analysisId || Math.random().toString(36).substring(2, 10),
+        sessionNonce: analysisResult.sessionNonce || Math.floor(Math.random() * 1000000),
+        analysisMethod: analysisResult.analysisMethod || 'Dynamic Analysis',
+        confidence: analysisResult.confidence || 'high',
+        textStats: {
+          wordCount: resumeText.split(' ').length,
+          lineCount: resumeText.split('\n').length,
+          sectionsFound: analysisResult.textStats?.sectionsFound || {},
+          skillsFound: analysisResult.textStats?.skillsFound || 0,
+          hasEmail: analysisResult.textStats?.hasEmail || false,
+          hasPhone: analysisResult.textStats?.hasPhone || false
+        },
+        dynamicFactors: analysisResult.dynamicFactors || {}
+      };
+
+      console.log('🎯 Final processed analysis:', processedAnalysis);
+
+      // Set all analysis data
+      setAnalysis(processedAnalysis);
+      setResumeAnalysis(processedAnalysis);
+      setAnalysisId(processedAnalysis.analysisId);
+      
+      // Save to storage with unique ID
+      const storageId = `analysis-${processedAnalysis.analysisId}-${Date.now()}`;
+      storageService.saveResumeAnalysis(storageId, processedAnalysis);
+      
+      // Show success effects
+      setShowConfetti(true);
+      setTimeout(() => setShowConfetti(false), 5000);
+      
+    } catch (error) {
+      console.error('❌ Resume analysis error:', error);
+      setError(error.message || 'Failed to analyze resume. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleDownloadReport = () => {
+    if (!analysis) {
+      alert('No analysis data available to download');
+      return;
+    }
+
+    try {
+      const reportContent = generateEnhancedReportContent(analysis);
+      const blob = new Blob([reportContent], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `ai-career-mentor-analysis-${analysis.analysisId || 'report'}-${new Date().toISOString().split('T')[0]}.txt`;
+      
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      
+      console.log('✅ Enhanced report downloaded successfully');
+    } catch (error) {
+      console.error('❌ Download error:', error);
+      alert('Error downloading report. Please try again.');
+    }
+  };
+
+  const generateEnhancedReportContent = (analysisData) => {
+    const date = new Date().toLocaleDateString();
+    const time = new Date().toLocaleTimeString();
+    
+    return `
+🚀 AI CAREER MENTOR SYSTEM - DYNAMIC RESUME ANALYSIS REPORT
+Generated: ${date} at ${time}
+Analysis ID: ${analysisData.analysisId || 'N/A'}
+Session: ${analysisData.sessionNonce || 'N/A'}
+
+=====================================
+DOCUMENT CLASSIFICATION
+=====================================
+Document Type: ${analysisData.contentType || 'Unknown'}
+Is Professional Resume: ${analysisData.isActualResume ? 'YES' : 'NO'}
+Analysis Method: ${analysisData.analysisMethod || 'Standard'}
+Confidence Level: ${analysisData.confidence || 'Medium'}
+
+${analysisData.documentDescription ? `
+Document Assessment: ${analysisData.documentDescription}
+` : ''}
+
+=====================================
+OVERALL PERFORMANCE
+=====================================
+Overall Score: ${analysisData.overallScore}%
+ATS Compatibility: ${analysisData.atsScore}%
+Resume File: ${analysisData.filename}
+
+=====================================
+DETAILED SCORES
+=====================================
+Content Quality: ${analysisData.scores?.content || analysisData.scores?.quality || 'N/A'}%
+Skills Presentation: ${analysisData.scores?.skills || 'N/A'}%
+Experience Showcase: ${analysisData.scores?.experience || 'N/A'}%
+Education & Credentials: ${analysisData.scores?.education || 'N/A'}%
+Structure & Format: ${analysisData.scores?.format || 'N/A'}%
+
+=====================================
+DOCUMENT STATISTICS
+=====================================
+Word Count: ${analysisData.textStats?.wordCount || 'N/A'}
+Line Count: ${analysisData.textStats?.lineCount || 'N/A'}
+Sections Detected: ${analysisData.textStats?.sectionsFound ? Object.keys(analysisData.textStats.sectionsFound).filter(k => analysisData.textStats.sectionsFound[k]).length : 'N/A'}
+Skills Identified: ${analysisData.textStats?.skillsFound || 'N/A'}
+Email Present: ${analysisData.textStats?.hasEmail ? 'Yes' : 'No'}
+Phone Present: ${analysisData.textStats?.hasPhone ? 'Yes' : 'No'}
+
+=====================================
+🌟 KEY STRENGTHS
+=====================================
+${analysisData.strengths?.map((strength, index) => `${index + 1}. ${strength}`).join('\n') || 'No specific strengths identified'}
+
+=====================================
+🎯 AREAS FOR IMPROVEMENT
+=====================================
+${analysisData.improvements?.map((improvement, index) => `${index + 1}. ${improvement}`).join('\n') || 'No specific improvements identified'}
+
+=====================================
+💡 AI CAREER RECOMMENDATIONS
+=====================================
+${analysisData.recommendations?.map((rec, index) => `${index + 1}. ${rec}`).join('\n') || 'No specific recommendations available'}
+
+=====================================
+🔍 ANALYSIS DETAILS
+=====================================
+Analysis Timestamp: ${analysisData.analyzedAt || 'N/A'}
+Processing Method: ${analysisData.analysisMethod || 'Standard Analysis'}
+Confidence Level: ${analysisData.confidence || 'Medium'}
+
+${analysisData.dynamicFactors ? `
+Dynamic Factors:
+- Content Length: ${analysisData.dynamicFactors.contentLength || 'N/A'} characters
+- Analysis Variation: ${analysisData.dynamicFactors.analysisVariation || 'N/A'}
+- Quality Multiplier: ${analysisData.dynamicFactors.qualityMultiplier || 'N/A'}
+- Resume Signals: ${analysisData.dynamicFactors.resumeSignals || 'N/A'}
+- Certificate Signals: ${analysisData.dynamicFactors.certificateSignals || 'N/A'}
+` : ''}
+
+=====================================
+✅ ACTION ITEMS
+=====================================
+☐ Implement top 3 improvement suggestions
+☐ Add quantified achievements with metrics
+☐ Optimize keywords for ATS systems
+☐ Review and update formatting consistency
+☐ Proofread for grammar and clarity
+☐ Test resume with multiple ATS scanners
+☐ Get feedback from industry professionals
+
+=====================================
+🚀 NEXT STEPS FOR SUCCESS
+=====================================
+1. Focus on the highest-impact improvements first
+2. Use strong action verbs and quantified results
+3. Tailor your resume for each job application
+4. Ensure ATS-friendly formatting and keywords
+5. Seek professional review and feedback
+
+=====================================
+📊 QUALITY INDICATORS
+=====================================
+${analysisData.isActualResume ? 
+`✅ Professional resume document detected
+✅ Career-focused content structure
+✅ Industry-standard formatting detected` : 
+`⚠️  Non-resume document detected
+⚠️  Consider uploading a professional resume
+⚠️  Current document may not be suitable for job applications`}
+
+Generated by AI Career Mentor Dynamic AI v7.0
+Analysis ID: ${analysisData.analysisId || 'N/A'} | Powered by Advanced Machine Learning
+    `.trim();
+  };
+
+  const resetAnalyzer = () => {
+    console.log('🔄 Resetting analyzer - clearing all data');
+    
+    // Clear all state
+    setAnalysis(null);
+    setResumeAnalysis(null);
+    setError(null);
+    setShowConfetti(false);
+    setAnalysisId(null);
+    
+    // Clear file input
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+    
+    console.log('✅ Analyzer reset complete');
+  };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4 sm:p-6">
+        <div className="bg-white rounded-2xl sm:rounded-3xl shadow-md p-8 sm:p-12 max-w-sm sm:max-w-lg w-full">
+          <AILoadingAnimation />
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-50 p-4 sm:p-6 flex justify-center">
+      <div className="w-full max-w-4xl">
+        <ConfettiEffect trigger={showConfetti} />
+        
+        <AnalyzerHeader />
+
+        {!analysis ? (
+          <ModernUploadArea
+            dragActive={dragActive}
+            onDragHandlers={{
+              onDragEnter: handleDrag,
+              onDragLeave: handleDrag,
+              onDragOver: handleDrag,
+              onDrop: handleDrop
+            }}
+            onFileClick={() => fileInputRef.current?.click()}
+            error={error}
+            fileInputRef={fileInputRef}
+          />
+        ) : (
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6 }}
+            className="space-y-6 sm:space-y-8"
+          >
+            {/* Results Header */}
+            <motion.div
+              className="bg-white rounded-2xl sm:rounded-3xl shadow-xl sm:shadow-2xl border border-gray-100 p-6 sm:p-8 mx-4 sm:mx-0"
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.5 }}
+            >
+              <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 sm:gap-6">
+                <div className="flex flex-col sm:flex-row items-start sm:items-center w-full lg:w-auto">
+                  <div
+                    className="w-12 h-12 sm:w-16 sm:h-16 bg-green-50 rounded-xl sm:rounded-2xl flex items-center justify-center shadow-sm mb-4 sm:mb-0 sm:mr-4 lg:mr-6 mx-auto sm:mx-0"
+                  >
+                    <CheckCircle2 className="h-6 w-6 sm:h-8 sm:w-8 text-green-600" />
+                  </div>
+                  <div className="text-center sm:text-left w-full sm:w-auto">
+                    <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">
+                      🎉 Dynamic Analysis Complete!
+                    </h2>
+                    <p className="text-sm sm:text-base text-gray-600">
+                      <span className="font-semibold block sm:inline">{analysis.filename}</span>
+                      <span className="text-xs sm:text-sm block sm:inline sm:ml-2">
+                        {analysis.textStats?.wordCount || 0} words analyzed
+                      </span>
+                      {analysis.analysisId && (
+                        <span className="text-xs text-gray-500 block sm:inline sm:ml-2">
+                          ID: {analysis.analysisId}
+                        </span>
+                      )}
+                    </p>
+                    {analysis.documentDescription && (
+                      <p className="text-xs text-gray-500 mt-1">
+                        {analysis.documentDescription}
+                      </p>
+                    )}
+                  </div>
+                </div>
+                
+                <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
+                  <motion.button
+                    onClick={handleDownloadReport}
+                    className="flex items-center justify-center px-4 sm:px-6 py-2 sm:py-3 bg-gradient-to-r from-green-500 to-emerald-500 text-white rounded-lg sm:rounded-xl hover:from-green-600 hover:to-emerald-600 shadow-lg font-semibold text-sm sm:text-base"
+                    whileHover={{ scale: 1.05, boxShadow: "0 10px 25px rgba(0,0,0,0.15)" }}
+                    whileTap={{ scale: 0.95 }}
+                  >
+                    <Download className="h-4 w-4 sm:h-5 sm:w-5 mr-2" />
+                    Download Report
+                  </motion.button>
+                  
+                  <motion.button
+                    onClick={resetAnalyzer}
+                    className="flex items-center justify-center px-4 sm:px-6 py-2 sm:py-3 border-2 border-gray-300 text-gray-700 bg-white rounded-lg sm:rounded-xl hover:border-gray-400 hover:bg-gray-50 shadow-lg font-semibold text-sm sm:text-base"
+                    whileHover={{ scale: 1.05, boxShadow: "0 10px 25px rgba(0,0,0,0.1)" }}
+                    whileTap={{ scale: 0.95 }}
+                  >
+                    <RotateCcw className="h-4 w-4 sm:h-5 sm:w-5 mr-2" />
+                    New Analysis
+                  </motion.button>
+                </div>
+              </div>
+            </motion.div>
+            
+            <div className="px-4 sm:px-0">
+              <ScoreDisplay analysis={analysis} />
+              <div className="mt-6 sm:mt-8">
+                <FeedbackPanel analysis={analysis} />
+              </div>
+            </div>
+          </motion.div>
+        )}
+        
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept=".pdf"
+          onChange={handleFileInput}
+          className="hidden"
+        />
+      </div>
+    </div>
+  );
+}
